@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, must-revalidate">
 <title>تهنئة</title>
 <style>
-:root{--bg:#F3F5FB;--card:#fff;--ink:#2B303C;--nm:#4F6DBF;--acc:#4F6DBF;--ai:#fff;--sub:#6b7385;--pt:#2B303C;--gold:#d9b46a;--line:rgba(128,128,128,.35)}
+:root{--bg:#0b2a22;--card:#123d31;--ink:#f7f0dc;--nm:#d9b46a;--acc:#d9b46a;--ai:#1a1a1a;--sub:#b9c9bd;--pt:#f7f0dc;--gold:#d9b46a;--line:rgba(128,128,128,.35)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{background:var(--bg)}
 body{margin:0;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;font-family:"Segoe UI",Tahoma,system-ui,sans-serif;background:var(--bg);color:var(--pt);overflow-x:hidden}
@@ -70,6 +70,8 @@ body:not(.ed) #vmsg{font-size:20px}
 </style>
 </head>
 <body class="ed">
+<div id="err" style="position:fixed;bottom:0;left:0;right:0;background:#400;color:#fff;font:11px monospace;padding:4px;z-index:99;display:none;direction:ltr;word-break:break-all"></div>
+<script>window.onerror=function(m,u,l,c){var e=document.getElementById("err");if(e){e.style.display="block";e.textContent="ERR "+m+" @"+(u||"").split("/").pop()+":"+l+":"+c}}</script>
 <div class="top"><div id="logos"><img id="lg1" alt="" src="data:,"><img id="lg2" alt="" src="data:,"></div><div id="hint">اضغط على النص واكتب مباشرة</div></div>
 <main>
  <div id="card">
@@ -136,7 +138,7 @@ function theme(i){var h=TH[i]||TH[0];cur=TH[i]?i:0;var r=document.documentElemen
  var ST=SETS[h.set];if(ST&&iv>=ST.n.length)iv=0;
  var rv=$("rowv");if(ST&&ST.n.length>1){rv.style.display="flex";buildIv(h.set)}else rv.style.display="none";
  var ico=$("ico");var key=ST?ST.d[iv]:"";ico._cur=key;ico.innerHTML=h.ic||GIFT;if(ST)playTgs(ico,key);
- document.body.classList.toggle("syr",!!h.lg);
+ document.body.classList[h.lg?"add":"remove"]("syr");
  if(h.lg){$("lg1").src=LOGO2;$("lg2").src=LOGO3;$("lg1").style.display=iv===1?"none":"block";$("lg2").style.display=iv===0?"none":"block";$("logos").className=iv===2?"two":""}
  var bs=document.querySelectorAll("#sw button");for(var k=0;k<bs.length;k++)bs[k].className=(k===cur?"on":"")}
 TH.forEach(function(h,i){var b=document.createElement("button");b.type="button";b.innerHTML="<i style=\"background:"+h.nm+"\"></i>"+h.n;b.onclick=function(){theme(i)};$("sw").appendChild(b)});
@@ -168,4 +170,4 @@ nx()})();
 </script>
 
 </body>
- </html>
+</html>
