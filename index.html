@@ -121,14 +121,16 @@ function tidx(id){for(var i=0;i<TH.length;i++)if(TH[i].id===id)return i;return 0
 var HEARTS="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='90' height='90' viewBox='0 0 90 90'><path d='M22 38C10 30 7 22 7 17c0-5 4-8 8-8 3 0 5 2 7 4 2-2 4-4 7-4 4 0 8 3 8 8 0 5-3 13-15 21z' fill='%23e11d48' fill-opacity='.10'/><path d='M68 78C60 73 58 67 58 64c0-3 2-5 5-5 2 0 4 1 5 3 1-2 3-3 5-3 3 0 5 2 5 5 0 3-2 9-10 14z' fill='%23e11d48' fill-opacity='.08'/></svg>";
 function b64(str){var b=new TextEncoder().encode(str),s="";b.forEach(function(x){s+=String.fromCharCode(x)});return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
 function unb64(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new TextDecoder().decode(a)}
-function enc(o){return b64(o.t+"\n"+o.to+"\n"+o.f+"\n"+o.m)}
-function dec(s){var x=unb64(s);if(x.charAt(0)==="{")return JSON.parse(x);var p=x.split("\n");return{t:+p[0],to:p[1],f:p[2],m:p.slice(3).join("\n")}}
+function pk(str){var a=[];for(var i=0;i<str.length;i++){var c=str.charCodeAt(i);if(c<127)a.push(c);else if(c>=1536&&c<1664)a.push(128+c-1536);else a.push(127,c>>8,c&255)}var r="";for(var j=0;j<a.length;j++)r+=String.fromCharCode(a[j]);return btoa(r).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function upk(s){s=s.replace(/-/g,"+").replace(/_/g,"/");while(s.length%4)s+="=";var b=atob(s),r="";for(var i=0;i<b.length;i++){var c=b.charCodeAt(i);if(c<127)r+=String.fromCharCode(c);else if(c===127){r+=String.fromCharCode(b.charCodeAt(i+1)*256+b.charCodeAt(i+2));i+=2}else r+=String.fromCharCode(1536+c-128)}return r}
+function enc(o){return "~"+pk(o.t+"\n"+o.to+"\n"+o.f+"\n"+o.m)}
+function dec(s){var x=s.charAt(0)==="~"?upk(s.slice(1)):unb64(s);if(x.charAt(0)==="{")return JSON.parse(x);var p=x.split("\n");return{t:+p[0],to:p[1],f:p[2],m:p.slice(3).join("\n")}}
 function upd(){var k=TH[cur]&&TH[cur].set,o=k==="syr"?(iv===1?"بمناسبة يوم النصر":"بمناسبة اليوم الوطني السوري"):k==="love"?"بكل حب":"بمناسبة شهر رمضان المبارك";var f=($("vfrom").innerText||$("vfrom").textContent||"").trim();$("voc").textContent=o+(f?"، أرسل إليك "+f+" تهنئة":"، تصلك هذه التهنئة")}
 setInterval(upd,300);
 var gen=0;
 function shorten(u,cb){var P=["https://is.gd/create.php?format=json&url=","https://v.gd/create.php?format=json&url="],i=0;
 function nx(){if(i>=P.length){cb(null);return}var url=P[i++]+encodeURIComponent(u),dn=false;
-var t=setTimeout(function(){if(!dn){dn=true;nx()}},7000);
+var t=setTimeout(function(){if(!dn){dn=true;nx()}},5000);
 function bad(){if(dn)return;dn=true;clearTimeout(t);nx()}
 try{fetch(url).then(function(r){return r.json()}).then(function(j){if(dn)return;dn=true;clearTimeout(t);if(j&&j.shorturl)cb(j.shorturl);else nx()}).catch(bad)}catch(e){bad()}}
 nx()}
@@ -166,7 +168,7 @@ else{document.body.classList.add("ed");theme(0);
   var d={to:$("vto").innerText.trim(),m:m,f:$("vfrom").innerText.trim(),t:TH[cur].id+iv*100};
   var lu=location.origin+location.pathname+"#"+enc(d);$("link").value=lu;$("copy").textContent="نسخ الرابط";$("pop").style.display="flex";
   var my=++gen;$("sn").textContent="جارٍ اختصار الرابط...";
-  shorten(lu,function(sh){if(my!==gen)return;if(sh){$("link").value=sh;$("copy").textContent="نسخ الرابط";$("sn").textContent="الرابط القصير جاهز"}else $("sn").textContent="هذا هو الرابط الكامل (تعذر الاختصار)"})};
+  shorten(lu,function(sh){if(my!==gen)return;if(sh){$("link").value=sh;$("copy").textContent="نسخ الرابط";$("sn").textContent="الرابط القصير جاهز"}else $("sn").textContent="تعذر الاختصار عبر الإنترنت. هذا رابط مضغوط جاهز للنسخ والإرسال"})};
  $("px").onclick=function(){$("pop").style.display="none"};$("pop").onclick=function(e){if(e.target===$("pop"))$("pop").style.display="none"};
  $("copy").onclick=function(){var l=$("link");l.select();l.setSelectionRange(0,99999);var ok=false;try{ok=document.execCommand("copy")}catch(e){}
   if(!ok&&navigator.clipboard)navigator.clipboard.writeText(l.value);$("copy").textContent="تم النسخ &#10003;"};
@@ -181,4 +183,4 @@ nx()})();
 </script>
 
 </body>
-</html>
+ </html>
