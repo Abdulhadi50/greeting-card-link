@@ -166,7 +166,7 @@ else{document.body.classList.add("ed");theme(0);
   if(id!=="vmsg")e.addEventListener("keydown",function(ev){if(ev.key==="Enter")ev.preventDefault()})});
  $("go").onclick=function(){var m=$("vmsg").innerText.trim();if(!m){$("vmsg").focus();return}
   var d={to:$("vto").innerText.trim(),m:m,f:$("vfrom").innerText.trim(),t:TH[cur].id+iv*100};
-  var lu=location.origin+location.pathname+"#"+enc(d);$("link").value=lu;$("copy").textContent="نسخ الرابط";$("pop").style.display="flex";
+  var lu=location.origin+location.pathname+"#"+enc(d);try{if(window.goatcounter&&window.goatcounter.count)window.goatcounter.count({path:"link-created",title:"Link created",event:true})}catch(e){}$("link").value=lu;$("copy").textContent="نسخ الرابط";$("pop").style.display="flex";
   var my=++gen;$("sn").textContent="جارٍ اختصار الرابط...";
   shorten(lu,function(sh){if(my!==gen)return;if(sh){$("link").value=sh;$("copy").textContent="نسخ الرابط";$("sn").textContent="الرابط القصير جاهز"}else $("sn").textContent="تعذر الاختصار عبر الإنترنت. هذا رابط مضغوط جاهز للنسخ والإرسال"})};
  $("px").onclick=function(){$("pop").style.display="none"};$("pop").onclick=function(e){if(e.target===$("pop"))$("pop").style.display="none"};
@@ -182,5 +182,7 @@ function nx(){if(i>=L.length){done();return}var s=document.createElement("script
 nx()})();
 </script>
 
+<script>window.goatcounter={path:function(){return location.hash.length>1?"/received":"/"}}</script>
+<script data-goatcounter="https://aboodgreetings.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
  </html>
