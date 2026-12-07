@@ -56,6 +56,7 @@ body.ed .dock{display:flex}
 .pb h3{margin:0 0 4px;font-size:22px}
 .pb p{margin:0 0 14px;color:#6b7385;font-size:14px}
 #px{position:absolute;top:8px;left:10px;width:34px;height:34px;padding:0;border:0;background:transparent;color:#6b7385;font-size:24px;line-height:1}
+#sn{font-size:12px;color:#6b7385;margin:-4px 0 10px;min-height:16px}
 #link{width:100%;margin:0 0 10px;padding:11px 12px;border:1px solid #d9d9e0;border-radius:12px;background:#f6f7fb;color:#2b303c;font-size:12px;direction:ltr;text-align:left}
 .ob{display:flex;gap:8px}
 .ob button{flex:1;padding:13px;border-radius:12px;font-weight:700;font-size:15px;border:1.5px solid #d0d2da;background:transparent;color:#2b303c}
@@ -90,6 +91,7 @@ body:not(.ed) #vmsg{font-size:20px}
 </div>
 <div id="pop"><div class="pb"><button id="px" type="button">&times;</button><div class="ok">&#10003;</div><h3>تم إنشاء الرابط</h3><p>انسخه وابعته لمن تحب</p>
  <input id="link" readonly>
+ <div id="sn"></div>
  <div class="ob"><button id="copy" type="button">نسخ الرابط</button><button id="prev" type="button">معاينة</button></div>
 </div></div>
 
@@ -123,6 +125,13 @@ function enc(o){return b64(o.t+"\n"+o.to+"\n"+o.f+"\n"+o.m)}
 function dec(s){var x=unb64(s);if(x.charAt(0)==="{")return JSON.parse(x);var p=x.split("\n");return{t:+p[0],to:p[1],f:p[2],m:p.slice(3).join("\n")}}
 function upd(){var k=TH[cur]&&TH[cur].set,o=k==="syr"?(iv===1?"بمناسبة يوم النصر":"بمناسبة اليوم الوطني السوري"):k==="love"?"بكل حب":"بمناسبة شهر رمضان المبارك";var f=($("vfrom").innerText||$("vfrom").textContent||"").trim();$("voc").textContent=o+(f?"، أرسل إليك "+f+" تهنئة":"، تصلك هذه التهنئة")}
 setInterval(upd,300);
+var gen=0;
+function shorten(u,cb){var P=["https://is.gd/create.php?format=json&url=","https://v.gd/create.php?format=json&url="],i=0;
+function nx(){if(i>=P.length){cb(null);return}var url=P[i++]+encodeURIComponent(u),dn=false;
+var t=setTimeout(function(){if(!dn){dn=true;nx()}},7000);
+function bad(){if(dn)return;dn=true;clearTimeout(t);nx()}
+try{fetch(url).then(function(r){return r.json()}).then(function(j){if(dn)return;dn=true;clearTimeout(t);if(j&&j.shorturl)cb(j.shorturl);else nx()}).catch(bad)}catch(e){bad()}}
+nx()}
 function $(i){return document.getElementById(i)}
 function words(el,txt){el.textContent="";txt.split(/(\s+)/).forEach(function(w,i){if(!w.trim()){el.appendChild(document.createTextNode(w));return}var s=document.createElement("span");s.className="w";s.textContent=w;s.style.animationDelay=(i*0.04)+"s";el.appendChild(s)})}
 function playTgs(el,b64s){if(el._a){try{el._a.destroy()}catch(e){}el._a=null}if(!window.lottie||!window.DecompressionStream)return;
@@ -155,7 +164,9 @@ else{document.body.classList.add("ed");theme(0);
   if(id!=="vmsg")e.addEventListener("keydown",function(ev){if(ev.key==="Enter")ev.preventDefault()})});
  $("go").onclick=function(){var m=$("vmsg").innerText.trim();if(!m){$("vmsg").focus();return}
   var d={to:$("vto").innerText.trim(),m:m,f:$("vfrom").innerText.trim(),t:TH[cur].id+iv*100};
-  $("link").value=location.origin+location.pathname+"#"+enc(d);$("pop").style.display="flex"};
+  var lu=location.origin+location.pathname+"#"+enc(d);$("link").value=lu;$("copy").textContent="نسخ الرابط";$("pop").style.display="flex";
+  var my=++gen;$("sn").textContent="جارٍ اختصار الرابط...";
+  shorten(lu,function(sh){if(my!==gen)return;if(sh){$("link").value=sh;$("copy").textContent="نسخ الرابط";$("sn").textContent="الرابط القصير جاهز"}else $("sn").textContent="هذا هو الرابط الكامل (تعذر الاختصار)"})};
  $("px").onclick=function(){$("pop").style.display="none"};$("pop").onclick=function(e){if(e.target===$("pop"))$("pop").style.display="none"};
  $("copy").onclick=function(){var l=$("link");l.select();l.setSelectionRange(0,99999);var ok=false;try{ok=document.execCommand("copy")}catch(e){}
   if(!ok&&navigator.clipboard)navigator.clipboard.writeText(l.value);$("copy").textContent="تم النسخ &#10003;"};
@@ -170,4 +181,4 @@ nx()})();
 </script>
 
 </body>
- </html>
+</html>
